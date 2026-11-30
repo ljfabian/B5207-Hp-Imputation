@@ -5,6 +5,7 @@ import B5207filepaths as fp
 def init():
     parser = argparse.ArgumentParser(description='general command line options. -h for info.')
     parser.add_argument('-i', '--imp', action='store', required=False, help='Location of imputed file')
+    parser.add_argument('-o', '--output', action='store', required=False, help='Location of output save file')
     parser.add_argument('-hp', '--hp', action='store', required=True, help='Location of Santis CNV data file')
     return parser.parse_args()
 
@@ -55,26 +56,54 @@ def main():
     df = pd.merge(hp_assay, hp_imp, how='left', on='alnqlet')
 
     print('Number of B qlets present:', len([i for i in list(df['alnqlet']) if 'B' in i]))
+    df = df[~(df['hp'].isin(['?', 'fail']))]
+    df = df.dropna(subset=['hp','hp_imp'])
+
+    hp_dsg_dict = {'1_1': 0,
+                   '1_2': 1,
+                   '2_2': 2}
+    
+    df['hp_dsg'] = [hp_dsg_dict[i] for i in df['hp']]
+    df = df.dropna(subset=['hp','hp_imp', 'hp_dsg'])
+
 
     # lots of crosstabbing, but checking each woc scenario
     for crstb_removals in [[wocs + tqs, 'WoCs, tripquads'], 
                            [wocs + tqs + rltds, 'WoCs, tripquads & relateds']]:
-                
+        
+        print('------------------------------')
         # removals
         print('testing removals:', crstb_removals[1])
-        x = df[~df['alnqlet'].isin(crstb_removals[0])]
+        x = df[~(df['alnqlet'].isin(crstb_removals[0]))]
+
+        print(x[['hp', 'hp_dsg', 'hp_imp']].isna().sum())
+        print('n used by crosstab:', x[['hp', 'hp_imp']].dropna().shape[0])
+        print('n used by corr:   ', x[['hp_dsg', 'hp_imp']].dropna().shape[0])
         
         # crosstab it
         crstb = pd.crosstab(x['hp'], x['hp_imp'])
         print(crstb)
-        
+        # # Adding pearsons correlation
+        pearsons = x['hp_dsg'].corr(x['hp_imp'], method='pearson')
+        print('pearsons correlation:\n', pearsons)
+
+        print('------------------------------')
         x = df[df['alnqlet'].isin(incld_rltds)]
+
+        print(x[['hp', 'hp_dsg', 'hp_imp']].isna().sum())
+        print('n used by crosstab:', x[['hp', 'hp_imp']].dropna().shape[0])
+        print('n used by corr:   ', x[['hp_dsg', 'hp_imp']].dropna().shape[0])
         
         # crosstab it
         crstb = pd.crosstab(x['hp'], x['hp_imp'])
         print('filtering to inclusion list for relateds:\n', crstb)
-   
-    
+
+        # Adding pearsons correlation
+
+        pearsons = x['hp_dsg'].corr(x['hp_imp'], method='pearson')
+        print('pearsons correlation:\n', pearsons)
+
+    df.to_csv(opts.output, index=False)
 
 if __name__=='__main__':
     main()

@@ -11,6 +11,10 @@
 . ~/initMamba.sh
 mamba activate standard
 
-python 02_crosstab.py -i ../data/output/outputimp.tsv  -hp ../data/intermediate/Santi-HP-cnv-data.csv > 02.log
+python 02_crosstab.py \
+    -i ../data/output/outputimp.tsv  \
+    -hp ../data/intermediate/Santi-HP-cnv-data.csv \
+    -o ../data/output/crosstab_input.csv \
+    > 02.log
 
 echo 'finished!'
