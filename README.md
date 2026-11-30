@@ -40,3 +40,6 @@ At Ians suggestion, we also tried with the same GOSH cohort filtering they previ
 2. `sbatch 02_crosstab.sh` - runs python code generating the crosstab.
 
 This has been the accepted closest version of the dataset. The PCR matches, just minus standard expected withdrawals over the time. There are differences in the imputation counts, but there is no large issue with this providing we have the code/QC applied to the other cohort. 
+
+## December 2026 - Pearsons correlation
+As an additional step, Pearsons correlation of allele dosage was calculated. This is done in `code/allele-dosage-check`.
