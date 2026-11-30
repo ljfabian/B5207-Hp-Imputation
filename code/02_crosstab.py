@@ -64,7 +64,8 @@ def main():
                    '2_2': 2}
     
     df['hp_dsg'] = [hp_dsg_dict[i] for i in df['hp']]
-    df = df.dropna(subset=['hp','hp_imp', 'hp_dsg'])
+    df['hp_imp_dsg'] = [hp_dsg_dict[i] for i in df['hp_imp']]
+    df = df.dropna(subset=['hp','hp_imp', 'hp_dsg', 'hp_imp_dsg'])
 
 
     # lots of crosstabbing, but checking each woc scenario
@@ -78,21 +79,21 @@ def main():
 
         print(x[['hp', 'hp_dsg', 'hp_imp']].isna().sum())
         print('n used by crosstab:', x[['hp', 'hp_imp']].dropna().shape[0])
-        print('n used by corr:   ', x[['hp_dsg', 'hp_imp']].dropna().shape[0])
+        print('n used by corr:   ', x[['hp_dsg', 'hp_imp_dsg']].dropna().shape[0])
         
         # crosstab it
         crstb = pd.crosstab(x['hp'], x['hp_imp'])
         print(crstb)
         # # Adding pearsons correlation
-        pearsons = x['hp_dsg'].corr(x['hp_imp'], method='pearson')
+        pearsons = x['hp_dsg'].corr(x['hp_imp_dsg'], method='pearson')
         print('pearsons correlation:\n', pearsons)
 
         print('------------------------------')
-        x = df[df['alnqlet'].isin(incld_rltds)]
+        x = x[x['alnqlet'].isin(incld_rltds)]
 
         print(x[['hp', 'hp_dsg', 'hp_imp']].isna().sum())
         print('n used by crosstab:', x[['hp', 'hp_imp']].dropna().shape[0])
-        print('n used by corr:   ', x[['hp_dsg', 'hp_imp']].dropna().shape[0])
+        print('n used by corr:   ', x[['hp_dsg', 'hp_imp_dsg']].dropna().shape[0])
         
         # crosstab it
         crstb = pd.crosstab(x['hp'], x['hp_imp'])
@@ -100,7 +101,7 @@ def main():
 
         # Adding pearsons correlation
 
-        pearsons = x['hp_dsg'].corr(x['hp_imp'], method='pearson')
+        pearsons = x['hp_dsg'].corr(x['hp_imp_dsg'], method='pearson')
         print('pearsons correlation:\n', pearsons)
 
     df.to_csv(opts.output, index=False)
